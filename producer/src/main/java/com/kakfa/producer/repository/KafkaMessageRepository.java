@@ -20,14 +20,27 @@ public class KafkaMessageRepository {
     }
 
     public CompletableFuture<SendResult<String, String>> sendMessage(String topic, String message) {
-        logger.info("Sending message to topic {}: {}", topic, message);
-        
-        CompletableFuture<SendResult<String, String>> future = kafkaTemplate.send(topic, message);
+        return sendMessageWithKey(topic, null, message);
+    }
+
+    public CompletableFuture<SendResult<String, String>> sendMessageWithKey(String topic, String key, String message) {
+        logger.info("Sending message to topic {} with key {}: {}", topic, key, message);
+
+        CompletableFuture<SendResult<String, String>> future;
+
+        if (key != null && !key.isEmpty()) {
+            future = kafkaTemplate.send(topic, key, message);
+        } else {
+            // Sin key: Kafka usa round-robin para distribuir entre particiones
+            future = kafkaTemplate.send(topic, message);
+        }
 
         future.whenComplete((result, ex) -> {
             if (ex == null) {
-                logger.info("Message sent successfully to topic {} with offset {}", 
-                        topic, result.getRecordMetadata().offset());
+                logger.info("Message sent successfully to topic {} partition {} with offset {}",
+                        topic,
+                        result.getRecordMetadata().partition(),
+                        result.getRecordMetadata().offset());
             } else {
                 logger.error("Failed to send message to topic {}: {}", topic, ex.getMessage());
             }

@@ -24,7 +24,16 @@ public class MessageController {
         logger.info("Received request to send message: {}", messageDto.getContent());
         
         String topic = messageDto.getTopic() != null ? messageDto.getTopic() : "kafka-topic";
-        String result = messageService.sendMessageToTopic(topic, messageDto.getContent());
+        String strategy = messageDto.getPartitionStrategy() != null ? messageDto.getPartitionStrategy() : "ROUND_ROBIN";
+        
+        MessageService.PartitionStrategy partitionStrategy;
+        try {
+            partitionStrategy = MessageService.PartitionStrategy.valueOf(strategy.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            partitionStrategy = MessageService.PartitionStrategy.ROUND_ROBIN;
+        }
+        
+        String result = messageService.sendMessageWithStrategy(topic, messageDto.getKey(), messageDto.getContent(), partitionStrategy);
         
         return ResponseEntity.ok(result);
     }
@@ -34,7 +43,27 @@ public class MessageController {
                                                       @RequestBody MessageDto messageDto) {
         logger.info("Received request to send message to topic {}: {}", topic, messageDto.getContent());
         
-        String result = messageService.sendMessageToTopic(topic, messageDto.getContent());
+        String strategy = messageDto.getPartitionStrategy() != null ? messageDto.getPartitionStrategy() : "ROUND_ROBIN";
+        
+        MessageService.PartitionStrategy partitionStrategy;
+        try {
+            partitionStrategy = MessageService.PartitionStrategy.valueOf(strategy.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            partitionStrategy = MessageService.PartitionStrategy.ROUND_ROBIN;
+        }
+        
+        String result = messageService.sendMessageWithStrategy(topic, messageDto.getKey(), messageDto.getContent(), partitionStrategy);
+        
+        return ResponseEntity.ok(result);
+    }
+
+    @PostMapping("/send-with-key/{topic}/{key}")
+    public ResponseEntity<String> sendMessageWithKey(@PathVariable String topic, 
+                                                      @PathVariable String key,
+                                                      @RequestBody MessageDto messageDto) {
+        logger.info("Received request to send message to topic {} with key {}: {}", topic, key, messageDto.getContent());
+        
+        String result = messageService.sendMessageWithKey(topic, key, messageDto.getContent());
         
         return ResponseEntity.ok(result);
     }

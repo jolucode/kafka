@@ -1,27 +1,20 @@
 package com.kakfa.producer.dto;
 
-
 public class MessageDto {
     
     private String content;
-    private int partition;
     private String topic;
+    private String key;
+    private String partitionStrategy;
 
     public MessageDto() {
     }
 
-
-    public int getPartition() {
-        return partition;
-    }
-
-    public void setPartition(int partition) {
-        this.partition = partition;
-    }
-
-    public MessageDto(String content, String topic) {
+    public MessageDto(String content, String topic, String key, String partitionStrategy) {
         this.content = content;
         this.topic = topic;
+        this.key = key;
+        this.partitionStrategy = partitionStrategy;
     }
 
     public String getContent() {
@@ -38,5 +31,21 @@ public class MessageDto {
 
     public void setTopic(String topic) {
         this.topic = topic;
+    }
+
+    public String getKey() {
+        return key;
+    }
+
+    public void setKey(String key) {
+        this.key = key;
+    }
+
+    public String getPartitionStrategy() {
+        return partitionStrategy;
+    }
+
+    public void setPartitionStrategy(String partitionStrategy) {
+        this.partitionStrategy = partitionStrategy;
     }
 }
